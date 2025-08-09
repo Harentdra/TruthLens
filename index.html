@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruthLens - Advanced Fake Message Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --secondary: #0066ff;
+            --success: #00ff88;
+            --danger: #ff0040;
+            --dark: #0a0a0f;
+            --darker: #05050a;
+            --light: #e0e0f0;
+            --gray: #8888a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker) 0%, #0f0f1a 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .logo-icon i {
+            font-size: 24px;
+            color: var(--dark);
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .tagline {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        /* Auth Buttons */
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .auth-btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .login-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .login-btn:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        .register-btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: var(--dark);
+        }
+
+        .register-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .user-profile {
+            display: none;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .logout-btn {
+            padding: 8px 15px;
+            background: rgba(255, 0, 64, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(255, 0, 64, 0.3);
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 0, 64, 0.3);
+        }
+
+        /* Main Section */
+        main {
+            padding: 60px 0;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .hero h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--light), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 20px;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            color: var(--gray);
+        }
+
+        /* Analyzer Section */
+        .analyzer {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .text-input {
+            width: 100%;
+            min-height: 150px;
+            background: rgba(10, 10, 15, 0.7);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            color: var(--light);
+            font-size: 16px;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: var(--dark);
+            border: none;
+            border-radius: 30px;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 auto;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Result Section */
+        .result {
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result.true {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .result.fake {
+            background: rgba(255, 0, 64, 0.1);
+            border: 1px solid rgba(255, 0, 64, 0.3);
+        }
+
+        .result-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .result.true .result-icon {
+            color: var(--success);
+        }
+
+        .result.fake .result-icon {
+            color: var(--danger);
+        }
+
+        .result h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .result.true h3 {
+            color: var(--success);
+        }
+
+        .result.fake h3 {
+            color: var(--danger);
+        }
+
+        .result p {
+            font-size: 18px;
+            max-width: 700px;
+            margin: 0 auto;
+            color: var(--gray);
+        }
+
+        .confidence {
+            margin-top: 20px;
+            font-size: 16px;
+            color: var(--gray);
+        }
+
+        .confidence-meter {
+            height: 8px;
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 10px auto;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .result.true .confidence-fill {
+            background: var(--success);
+        }
+
+        .result.fake .confidence-fill {
+            background: var(--danger);
+        }
+
+        /* Stats Section */
+        .stats {
+            margin-bottom: 60px;
+        }
+
+        .stats h2 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 40px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--light), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            font-size: 18px;
+            color: var(--gray);
+        }
+
+        /* History Section */
+        .history {
+            margin-bottom: 60px;
+            display: none;
+        }
+
+        .history h2 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 40px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .history-list {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .history-item {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-item.true {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        .history-item.fake {
+            background: rgba(255, 0, 64, 0.1);
+            border-color: rgba(255, 0, 64, 0.3);
+        }
+
+        .history-text {
+            flex: 1;
+            font-size: 16px;
+            margin-right: 20px;
+        }
+
+        .history-result {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-icon {
+            font-size: 24px;
+        }
+
+        .history-item.true .history-icon {
+            color: var(--success);
+        }
+
+        .history-item.fake .history-icon {
+            color: var(--danger);
+        }
+
+        .history-confidence {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: var(--gray);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--light);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            font-size: 28px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .modal-header p {
+            color: var(--gray);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            background: rgba(10, 10, 15, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--light);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .form-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: var(--dark);
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .form-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .form-footer {
+            text-align: center;
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .form-footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: var(--light);
+            font-weight: 600;
+            z-index: 2000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .notification.success {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .notification.error {
+            background: rgba(255, 0, 64, 0.2);
+            border: 1px solid rgba(255, 0, 64, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 0;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: var(--dark);
+            transform: translateY(-3px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h2 {
+                font-size: 36px;
+            }
+            
+            .hero p {
+                font-size: 18px;
+            }
+            
+            .analyzer {
+                padding: 25px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .auth-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .user-profile {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div>
+                        <h1>TruthLens</h1>
+                        <div class="tagline">Advanced Fake Message Detection</div>
+                    </div>
+                </div>
+                
+                <div class="auth-buttons" id="auth-buttons">
+                    <button class="auth-btn login-btn" id="login-btn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </button>
+                    <button class="auth-btn register-btn" id="register-btn">
+                        <i class="fas fa-user-plus"></i>
+                        Register
+                    </button>
+                </div>
+                
+                <div class="user-profile" id="user-profile">
+                    <div class="user-avatar" id="user-avatar">U</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">User</div>
+                        <div class="user-email" id="user-email">user@example.com</div>
+                    </div>
+                    <button class="logout-btn" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="hero">
+                <h2>Uncover the Truth Behind Messages</h2>
+                <p>Our advanced AI technology analyzes news headlines and short text to detect misinformation, fake news, and malicious content with high accuracy.</p>
+            </section>
+
+            <section class="analyzer">
+                <div class="input-group">
+                    <label for="message-input">Enter a headline or short text to analyze:</label>
+                    <textarea id="message-input" class="text-input" placeholder="Paste news headlines, social media posts, or any short text you want to verify..."></textarea>
+                </div>
+                <button id="analyze-btn" class="analyze-btn">
+                    <i class="fas fa-microscope"></i>
+                    Analyze Message
+                </button>
+
+                <div id="result" class="result">
+                    <div class="result-icon"></div>
+                    <h3 id="result-title"></h3>
+                    <p id="result-message"></p>
+                    <div class="confidence">
+                        Confidence: <span id="confidence-value"></span>%
+                        <div class="confidence-meter">
+                            <div id="confidence-fill" class="confidence-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="history" id="history-section">
+                <h2>Your Analysis History</h2>
+                <div class="history-list" id="history-list">
+                    <div class="empty-history">
+                        <i class="fas fa-history" style="font-size: 48px; margin-bottom: 20px; color: var(--gray);"></i>
+                        <p>You haven't analyzed any messages yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="stats">
+                <h2>Global Impact Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-envelope-open-text"></i>
+                        </div>
+                        <div class="stat-value" id="messages-analyzed">2,847,291</div>
+                        <div class="stat-label">Messages Analyzed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="stat-value" id="scams-detected">412,856</div>
+                        <div class="stat-label">Scams Detected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-link-slash"></i>
+                        </div>
+                        <div class="stat-value" id="malicious-links">289,432</div>
+                        <div class="stat-label">Malicious Links Blocked</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value" id="users-helped">1,245,678</div>
+                        <div class="stat-label">Users Helped</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-close" id="login-close">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="modal-header">
+                <h2>Login to TruthLens</h2>
+                <p>Access your personal analysis history</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="form-btn">Login</button>
+            </form>
+            <div class="form-footer">
+                Don't have an account? <a href="#" id="switch-to-register">Register here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="register-modal">
+        <div class="modal-content">
+            <div class="modal-close" id="register-close">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="modal-header">
+                <h2>Create an Account</h2>
+                <p>Join TruthLens and track your analysis history</p>
+            </div>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-name">Full Name</label>
+                    <input type="text" id="register-name" class="form-control" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" class="form-control" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" class="form-control" placeholder="Create a password" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm-password">Confirm Password</label>
+                    <input type="password" id="register-confirm-password" class="form-control" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="form-btn">Register</button>
+            </form>
+            <div class="form-footer">
+                Already have an account? <a href="#" id="switch-to-login">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>© 2023 TruthLens. Protecting the truth in the digital age.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const loginBtn = document.getElementById('login-btn');
+            const registerBtn = document.getElementById('register-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const authButtons = document.getElementById('auth-buttons');
+            const userProfile = document.getElementById('user-profile');
+            const userAvatar = document.getElementById('user-avatar');
+            const userName = document.getElementById('user-name');
+            const userEmail = document.getElementById('user-email');
+            
+            const loginModal = document.getElementById('login-modal');
+            const registerModal = document.getElementById('register-modal');
+            const loginClose = document.getElementById('login-close');
+            const registerClose = document.getElementById('register-close');
+            const switchToRegister = document.getElementById('switch-to-register');
+            const switchToLogin = document.getElementById('switch-to-login');
+            
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const messageInput = document.getElementById('message-input');
+            const resultDiv = document.getElementById('result');
+            const resultIcon = document.querySelector('.result-icon');
+            const resultTitle = document.getElementById('result-title');
+            const resultMessage = document.getElementById('result-message');
+            const confidenceValue = document.getElementById('confidence-value');
+            const confidenceFill = document.getElementById('confidence-fill');
+            
+            const historySection = document.getElementById('history-section');
+            const historyList = document.getElementById('history-list');
+            
+            const notification = document.getElementById('notification');
+            
+            // Stats counters
+            const messagesAnalyzed = document.getElementById('messages-analyzed');
+            const scamsDetected = document.getElementById('scams-detected');
+            const maliciousLinks = document.getElementById('malicious-links');
+            const usersHelped = document.getElementById('users-helped');
+            
+            // Check if user is logged in
+            checkLoginStatus();
+            
+            // Sample fake news keywords for simulation
+            const fakeKeywords = [
+                'miracle cure', 'shocking secret', 'they don\'t want you to know', 
+                'conspiracy', 'hoax', 'scam', 'clickbait', 'unbelievable', 
+                'you won\'t believe', 'shocking truth', 'hidden secret'
+            ];
+            
+            // Event Listeners
+            loginBtn.addEventListener('click', () => openModal(loginModal));
+            registerBtn.addEventListener('click', () => openModal(registerModal));
+            logoutBtn.addEventListener('click', logout);
+            
+            loginClose.addEventListener('click', () => closeModal(loginModal));
+            registerClose.addEventListener('click', () => closeModal(registerModal));
+            
+            switchToRegister.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeModal(loginModal);
+                openModal(registerModal);
+            });
+            
+            switchToLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeModal(registerModal);
+                openModal(loginModal);
+            });
+            
+            loginForm.addEventListener('submit', handleLogin);
+            registerForm.addEventListener('submit', handleRegister);
+            
+            analyzeBtn.addEventListener('click', analyzeMessage);
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === loginModal) closeModal(loginModal);
+                if (e.target === registerModal) closeModal(registerModal);
+            });
+            
+            // Functions
+            function openModal(modal) {
+                modal.classList.add('active');
+            }
+            
+            function closeModal(modal) {
+                modal.classList.remove('active');
+            }
+            
+            function showNotification(message, type) {
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
+                notification.style.display = 'block';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+            
+            function handleLogin(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                // Get users from localStorage
+                const users = JSON.parse(localStorage.getItem('truthlens_users')) || [];
+                
+                // Find user
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    // Set current user
+                    localStorage.setItem('truthlens_currentUser', JSON.stringify(user));
+                    
+                    // Update UI
+                    updateUIForLoggedInUser(user);
+                    
+                    // Close modal
+                    closeModal(loginModal);
+                    
+                    // Show notification
+                    showNotification('Login successful!', 'success');
+                    
+                    // Load history
+                    loadHistory();
+                } else {
+                    showNotification('Invalid email or password', 'error');
+                }
+            }
+            
+            function handleRegister(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('register-name').value;
+                const email = document.getElementById('register-email').value;
+                const password = document.getElementById('register-password').value;
+                const confirmPassword = document.getElementById('register-confirm-password').value;
+                
+                // Validate passwords match
+                if (password !== confirmPassword) {
+                    showNotification('Passwords do not match', 'error');
+                    return;
+                }
+                
+                // Get users from localStorage
+                const users = JSON.parse(localStorage.getItem('truthlens_users')) || [];
+                
+                // Check if user already exists
+                if (users.some(u => u.email === email)) {
+                    showNotification('User with this email already exists', 'error');
+                    return;
+                }
+                
+                // Create new user
+                const newUser = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password
+                };
+                
+                // Add to users
+                users.push(newUser);
+                localStorage.setItem('truthlens_users', JSON.stringify(users));
+                
+                // Initialize history for new user
+                localStorage.setItem(`truthlens_history_${newUser.id}`, JSON.stringify([]));
+                
+                // Close modal
+                closeModal(registerModal);
+                
+                // Show notification
+                showNotification('Registration successful! Please login to continue.', 'success');
+                
+                // Clear form
+                registerForm.reset();
+                
+                // Open login modal
+                setTimeout(() => {
+                    openModal(loginModal);
+                }, 1500);
+            }
+            
+            function logout() {
+                // Remove current user
+                localStorage.removeItem('truthlens_currentUser');
+                
+                // Update UI
+                authButtons.style.display = 'flex';
+                userProfile.style.display = 'none';
+                historySection.style.display = 'none';
+                
+                // Show notification
+                showNotification('You have been logged out', 'success');
+            }
+            
+            function checkLoginStatus() {
+                const currentUser = JSON.parse(localStorage.getItem('truthlens_currentUser'));
+                
+                if (currentUser) {
+                    updateUIForLoggedInUser(currentUser);
+                    loadHistory();
+                }
+            }
+            
+            function updateUIForLoggedInUser(user) {
+                // Update header
+                authButtons.style.display = 'none';
+                userProfile.style.display = 'flex';
+                
+                // Update user info
+                userAvatar.textContent = user.name.charAt(0).toUpperCase();
+                userName.textContent = user.name;
+                userEmail.textContent = user.email;
+                
+                // Show history section
+                historySection.style.display = 'block';
+            }
+            
+            function analyzeMessage() {
+                const message = messageInput.value.trim();
+                
+                if (message === '') {
+                    showNotification('Please enter a message to analyze', 'error');
+                    return;
+                }
+                
+                // Simulate analysis
+                const isFake = simulateAnalysis(message);
+                const confidence = Math.floor(Math.random() * 30) + 70; // 70-99%
+                
+                // Update UI
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result ' + (isFake ? 'fake' : 'true');
+                
+                if (isFake) {
+                    resultIcon.innerHTML = '<i class="fas fa-times-circle"></i>';
+                    resultTitle.textContent = 'Fake Message Detected';
+                    resultMessage.textContent = 'Our analysis indicates this message contains misleading or false information. We recommend verifying this information from trusted sources before sharing.';
+                } else {
+                    resultIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                    resultTitle.textContent = 'Message Appears Authentic';
+                    resultMessage.textContent = 'Our analysis suggests this message is likely authentic and based on factual information. However, always verify important news from multiple reliable sources.';
+                }
+                
+                confidenceValue.textContent = confidence;
+                confidenceFill.style.width = confidence + '%';
+                
+                // Save to history if logged in
+                const currentUser = JSON.parse(localStorage.getItem('truthlens_currentUser'));
+                if (currentUser) {
+                    saveToHistory(message, isFake, confidence);
+                    loadHistory();
+                }
+                
+                // Update stats
+                updateStats();
+            }
+            
+            function simulateAnalysis(message) {
+                // Simple simulation - check for fake keywords
+                const lowerMessage = message.toLowerCase();
+                for (const keyword of fakeKeywords) {
+                    if (lowerMessage.includes(keyword)) {
+                        return true;
+                    }
+                }
+                
+                // Random chance for demonstration
+                return Math.random() < 0.3; // 30% chance of being fake
+            }
+            
+            function saveToHistory(message, isFake, confidence) {
+                const currentUser = JSON.parse(localStorage.getItem('truthlens_currentUser'));
+                if (!currentUser) return;
+                
+                const history = JSON.parse(localStorage.getItem(`truthlens_history_${currentUser.id}`)) || [];
+                
+                const historyItem = {
+                    id: Date.now(),
+                    message,
+                    isFake,
+                    confidence,
+                    timestamp: new Date().toISOString()
+                };
+                
+                history.unshift(historyItem);
+                localStorage.setItem(`truthlens_history_${currentUser.id}`, JSON.stringify(history));
+            }
+            
+            function loadHistory() {
+                const currentUser = JSON.parse(localStorage.getItem('truthlens_currentUser'));
+                if (!currentUser) return;
+                
+                const history = JSON.parse(localStorage.getItem(`truthlens_history_${currentUser.id}`)) || [];
+                
+                if (history.length === 0) {
+                    historyList.innerHTML = `
+                        <div class="empty-history">
+                            <i class="fas fa-history" style="font-size: 48px; margin-bottom: 20px; color: var(--gray);"></i>
+                            <p>You haven't analyzed any messages yet.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                historyList.innerHTML = history.map(item => `
+                    <div class="history-item ${item.isFake ? 'fake' : 'true'}">
+                        <div class="history-text">${item.message}</div>
+                        <div class="history-result">
+                            <i class="fas ${item.isFake ? 'fa-times-circle' : 'fa-check-circle'} history-icon"></i>
+                            <div class="history-confidence">${item.confidence}%</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            function updateStats() {
+                // Increment stats
+                const messagesValue = parseInt(messagesAnalyzed.textContent.replace(/,/g, ''));
+                const scamsValue = parseInt(scamsDetected.textContent.replace(/,/g, ''));
+                const linksValue = parseInt(maliciousLinks.textContent.replace(/,/g, ''));
+                const usersValue = parseInt(usersHelped.textContent.replace(/,/g, ''));
+                
+                messagesAnalyzed.textContent = (messagesValue + 1).toLocaleString();
+                
+                // Random chance to increment other stats
+                if (Math.random() < 0.3) {
+                    scamsDetected.textContent = (scamsValue + 1).toLocaleString();
+                }
+                
+                if (Math.random() < 0.2) {
+                    maliciousLinks.textContent = (linksValue + 1).toLocaleString();
+                }
+                
+                if (Math.random() < 0.4) {
+                    usersHelped.textContent = (usersValue + 1).toLocaleString();
+                }
+            }
+            
+            // Animate stats on page load
+            function animateCounters() {
+                const counters = document.querySelectorAll('.stat-value');
+                const speed = 200;
+                
+                counters.forEach(counter => {
+                    const target = +counter.getAttribute('data-target') || parseInt(counter.textContent.replace(/,/g, ''));
+                    const increment = target / speed;
+                    
+                    const updateCount = () => {
+                        const count = +counter.textContent.replace(/,/g, '');
+                        
+                        if (count < target) {
+                            counter.textContent = Math.ceil(count + increment).toLocaleString();
+                            setTimeout(updateCount, 10);
+                        } else {
+                            counter.textContent = target.toLocaleString();
+                        }
+                    };
+                    
+                    // Store target for animation
+                    counter.setAttribute('data-target', target);
+                    counter.textContent = '0';
+                    
+                    // Start animation when element is in viewport
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                updateCount();
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    });
+                    
+                    observer.observe(counter);
+                });
+            }
+            
+            // Initialize counter animation
+            animateCounters();
+        });
+    </script>
+</body>
+</html>
